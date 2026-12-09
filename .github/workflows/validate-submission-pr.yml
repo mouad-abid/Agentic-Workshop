@@ -1,0 +1,23 @@
+name: Validate submission branch
+
+on:
+  pull_request:
+    branches:
+      - main
+      - dev
+
+jobs:
+  submission-branch:
+    name: submission-branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check source branch name
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          if [[ ! "$BRANCH" =~ ^submission/[a-zA-Z0-9._-]+$ || "$BRANCH" == "submission/name-of-participant" ]]; then
+            echo "Use submission/<your-name>, for example submission/jane-doe." >&2
+            exit 1
+          fi

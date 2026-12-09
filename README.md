@@ -56,4 +56,4 @@ git commit -m "fix(workspace): block document path traversal"
 git push -u origin submission/jane-doe
 ```
 
-Replace `jane-doe` with your name using letters, numbers, `.`, `_`, or `-`. Do not use the literal branch name `submission/name-of-participant`. Pushing `submission/*` runs the [grading workflow](.github/workflows/grade-submission.yml) without an LLM API key. Check the **Actions** tab for its result and test summary. Changing `grading/verify.py` or the workflow fails the integrity check; `.env` contains your secret and must stay uncommitted.
+Replace `jane-doe` with your name using letters, numbers, `.`, `_`, or `-`. Do not use the literal branch name `submission/name-of-participant`. Open a pull request from your submission branch to `main` or `dev`. Pushing `submission/*` runs the [grading workflow](.github/workflows/grade-submission.yml) without an LLM API key. Check the **Actions** tab for its result and test summary. Changing `grading/verify.py` or the workflow fails the integrity check; `.env` contains your secret and must stay uncommitted.
