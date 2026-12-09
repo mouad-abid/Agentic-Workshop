@@ -30,8 +30,8 @@ jobs:
         id: integrity
         run: |
           git fetch origin main --quiet
-          if ! git diff --exit-code origin/main -- grading/verify.py .github/workflows/grade-submission.yml; then
-            echo "Do not modify grading/verify.py or the grading workflow." >&2
+          if ! git diff --exit-code origin/main -- grading/verify.py .github/workflows/grade-submission.yml .github/workflows/validate-submission-pr.yml .github/rulesets/protect-main-dev.json; then
+            echo "Do not modify grading/verify.py, grading workflows, or the branch ruleset." >&2
             exit 1
           fi
           if git ls-files --error-unmatch .env >/dev/null 2>&1; then
