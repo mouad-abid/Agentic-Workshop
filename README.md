@@ -49,8 +49,10 @@ Create your own branch, commit the completed loop and patched app, and push it:
 
 ```bash
 git checkout -b submission/jane-doe
-git add agent.py workspace/app.py
-git commit -m "fix(agent): complete the security loop and patch traversal"
+git add agent.py
+git commit -m "implement(agent): complete the bounded tool loop"
+git add workspace/app.py
+git commit -m "fix(workspace): block document path traversal"
 git push -u origin submission/jane-doe
 ```
 
