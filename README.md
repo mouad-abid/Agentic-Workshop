@@ -15,6 +15,8 @@ cp .env.example .env              # Windows: copy .env.example .env
 
 Put your own API key in `.env`, or select the local Ollama preset. See [LLM_PROVIDERS.md](LLM_PROVIDERS.md) for backend choices and setup. Never commit `.env`.
 
+**Students:** STACKIT Model Serving is reserved for the instructor. Use your own free OpenRouter, Groq, or Google AI Studio account, or run Ollama locally. Do not use the instructor's STACKIT token.
+
 ## Architecture
 
 ```text
