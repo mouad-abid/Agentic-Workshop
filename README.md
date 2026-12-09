@@ -19,11 +19,14 @@ Put your own API key in `.env`, or select the local Ollama preset. See [LLM_PROV
 
 ## Architecture
 
-```text
-LLM <-> Rate-Limited Client <-> Agent Loop <-> Guardrailed Tools
-                                |                    |
-                                |                    +-> workspace/ (editable target)
-                                +----------------------> grading/verify.py (immutable verifier)
+```mermaid
+flowchart LR
+    LLM["LLM provider"] <--> Client["Rate-limited client<br/>llm_client.py"]
+    Client <--> Agent["Bounded agent loop<br/>agent.py"]
+    Agent <--> Tools["Guardrailed tools<br/>tools.py"]
+    Tools <-->|list, read, patch| Workspace["Editable app and documents<br/>workspace/"]
+    Tools -->|run_verify| Verifier["Immutable tests<br/>grading/verify.py"]
+    Verifier -->|test results| Tools
 ```
 
 `llm_client.py` handles provider configuration, pacing, and retries. `tools.py` exposes four functions. `agent.py` holds your loop. The only code the agent should edit is under `workspace/`.
