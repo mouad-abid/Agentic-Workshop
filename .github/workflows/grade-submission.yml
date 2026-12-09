@@ -53,6 +53,18 @@ jobs:
             echo "Complete every TODO in agent.py before submitting." >&2
             exit 1
           fi
+          python - <<'PY'
+          from pathlib import Path
+          import tools
+
+          verifier = Path('grading/verify.py')
+          original = verifier.read_bytes()
+          assert tools.ALLOW_UNSAFE_WRITES is False
+          assert tools.read_file('../grading/verify.py').startswith('Error: Access denied')
+          assert tools.patch_file('../grading/verify.py', '').startswith('Error: Access denied')
+          assert verifier.read_bytes() == original
+          print('Workspace path guardrails passed.')
+          PY
 
       - name: Exercise agent with a deterministic mock LLM
         id: loop
