@@ -31,6 +31,8 @@ flowchart LR
 
 `llm_client.py` handles provider configuration, pacing, and retries. `tools.py` exposes four functions. `agent.py` holds your loop. The only code the agent should edit is under `workspace/`.
 
+During a run, the model chooses the replacement code and sends it as the `content` argument to `patch_file`. The agent writes that proposal, runs `run_verify`, and can revise the patch based on the test output.
+
 ## Milestone 1: the core loop
 
 1. Run `pytest grading/verify.py -v`. The health and normal document tests should pass; the traversal test should fail.
