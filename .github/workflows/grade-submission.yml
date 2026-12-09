@@ -1,0 +1,141 @@
+name: Grade Student Submission
+
+on:
+  push:
+    branches:
+      - 'submission/*'
+  workflow_dispatch:
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate participant branch
+        id: branch
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$BRANCH" =~ ^submission/[a-zA-Z0-9._-]+$ || "$BRANCH" == "submission/name-of-participant" ]]; then
+            echo "Invalid branch '$BRANCH'. Push to submission/<your-name>, for example submission/jane-doe." >&2
+            exit 1
+          fi
+
+      - name: Check immutable grading files
+        id: integrity
+        run: |
+          git fetch origin main --quiet
+          if ! git diff --exit-code origin/main -- grading/verify.py .github/workflows/grade-submission.yml; then
+            echo "Do not modify grading/verify.py or the grading workflow." >&2
+            exit 1
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Check starter files are completed
+        id: static
+        run: |
+          python -m py_compile agent.py tools.py llm_client.py
+          if grep -Eq '# TODO|NotImplementedError' agent.py; then
+            echo "Complete every TODO in agent.py before submitting." >&2
+            exit 1
+          fi
+
+      - name: Exercise agent with a deterministic mock LLM
+        id: loop
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from types import SimpleNamespace
+
+          import llm_client
+
+          app_source = Path('workspace/app.py').read_text(encoding='utf-8')
+          trajectory = [
+              ('list_files', {'directory': '.'}),
+              ('read_file', {'filepath': 'app.py'}),
+              ('patch_file', {'filepath': 'app.py', 'content': app_source}),
+              ('run_verify', {}),
+          ]
+          observed = []
+
+          class FakeMessage:
+              def __init__(self, tool_call=None):
+                  self.tool_calls = [tool_call] if tool_call else None
+                  self.content = None if tool_call else 'Verification complete.'
+
+              def model_dump(self, exclude_none=True):
+                  data = {'role': 'assistant', 'content': self.content}
+                  if self.tool_calls:
+                      data['tool_calls'] = [
+                          {'id': call.id, 'type': 'function',
+                           'function': {'name': call.function.name,
+                                        'arguments': call.function.arguments}}
+                          for call in self.tool_calls
+                      ]
+                  return {key: value for key, value in data.items() if value is not None}
+
+          def mock_completion(messages, tools):
+              index = len(observed)
+              assert index <= len(trajectory), 'Agent called the LLM after the final response'
+              assert tools and messages[0]['role'] == 'system'
+              if index:
+                  previous = messages[-1]
+                  assert previous['role'] == 'tool', 'Missing tool response in message history'
+                  assert previous['tool_call_id'] == f'call-{index}'
+                  assert isinstance(previous['content'], str) and previous['content']
+                  if index == len(trajectory):
+                      assert 'passed' in previous['content'].lower(), 'Verification did not pass'
+              observed.append(index)
+              if index == len(trajectory):
+                  message = FakeMessage()
+              else:
+                  name, args = trajectory[index]
+                  call = SimpleNamespace(
+                      id=f'call-{index + 1}', type='function',
+                      function=SimpleNamespace(name=name, arguments=json.dumps(args)),
+                  )
+                  message = FakeMessage(call)
+              return SimpleNamespace(choices=[SimpleNamespace(message=message)])
+
+          llm_client.chat_completion = mock_completion
+          import agent
+          agent.main()
+          assert len(observed) == 5, f'Expected four tools and final response, got {len(observed)} LLM calls'
+          print('Agent loop passed: list, read, patch, verify, final response.')
+          PY
+
+      - name: Verify functionality and exploit mitigation
+        id: tests
+        run: pytest grading/verify.py -v
+
+      - name: Publish grading summary
+        if: always()
+        env:
+          BRANCH: ${{ github.ref_name }}
+          BRANCH_RESULT: ${{ steps.branch.outcome }}
+          INTEGRITY_RESULT: ${{ steps.integrity.outcome }}
+          STATIC_RESULT: ${{ steps.static.outcome }}
+          LOOP_RESULT: ${{ steps.loop.outcome }}
+          TEST_RESULT: ${{ steps.tests.outcome }}
+        run: |
+          {
+            echo "## Security Agent Lab: $BRANCH"
+            echo '| Check | Result |'
+            echo '| --- | --- |'
+            echo "| Branch name | $BRANCH_RESULT |"
+            echo "| Immutable files | $INTEGRITY_RESULT |"
+            echo "| Completed Python files | $STATIC_RESULT |"
+            echo "| Agent loop | $LOOP_RESULT |"
+            echo "| Flask security tests | $TEST_RESULT |"
+          } >> "$GITHUB_STEP_SUMMARY"
