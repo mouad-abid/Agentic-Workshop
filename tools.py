@@ -56,7 +56,8 @@ def run_verify() -> str:
             [sys.executable, "-m", "pytest", "grading/verify.py", "-v"],
             cwd=ROOT, timeout=10, capture_output=True, text=True, check=False,
         )
-        return (result.stdout + result.stderr)[:3000]
+        # Keep pytest's failure details and final summary when output is long.
+        return (result.stdout + result.stderr)[-3000:]
     except subprocess.TimeoutExpired:
         return "Error: Verification timed out after 10 seconds"
 
