@@ -7,6 +7,7 @@ The lab uses an OpenAI-compatible chat endpoint, so switching providers only req
 | OpenRouter `openrouter/free` or a `:free` model | $0 model price; currently 20 requests/minute and 50 requests/day per unfunded account. An eight-step run typically allows about 6 complete runs/day. | Create your own OpenRouter key and use Preset A. |
 | Local Ollama | $0 API cost; no hosted quota and works offline. Your laptop's speed is the limit. | Use Preset B and pull a model locally. |
 | Google AI Studio or Groq free tiers | $0 entry option with provider-specific quotas and fast tool-capable models. | Use Preset C or D and check the current quota and model list. |
+| STACKIT AI Model Serving | Usage and limits depend on the selected shared model and account. | Use Preset F with a Model Serving auth token and a tool-capable chat model. |
 | Instructor-managed OpenRouter keys | A $10–$15 classroom top-up can raise free-model usage to 1,000 requests/day for a funded account. For paid models, issue separate keys with a $0.50 cap each. | Instructor creates isolated keys and distributes them privately. |
 
 OpenRouter's [free-model page](https://openrouter.ai/collections/free-models/) lists the current 20 RPM, 50 RPD, and funded-account 1,000 RPD limits. Failed requests may count toward the daily quota. A shared free key means the class shares its quota: **each student should use an individual free account and key**. The client spaces requests by 3.2 seconds and retries 429, 502, and 503 responses with 4, 8, 16, and 32 second waits. It also suggests another preset if 429 persists.
@@ -29,6 +30,10 @@ Uncomment Preset B in `.env` and comment out Preset A. Use `LLM_API_KEY=ollama` 
 ## Other free tiers
 
 Groq and Google AI Studio expose OpenAI-compatible endpoints shown in `.env.example`. Obtain an individual key, select a model that supports function/tool calling, and check its current limits in your account. Their quotas differ by model and account, so the OpenRouter estimates above do not apply. Keep pacing enabled if you see bursts of 429s.
+
+## STACKIT AI Model Serving
+
+Preset F uses STACKIT's [OpenAI-compatible chat endpoint](https://docs.stackit.cloud/products/data-and-ai/ai-model-serving/tutorials/integrate-stackit-ai-model-serving-with-other-applications/). Set `STACKIT_API_TOKEN` to a **Model Serving auth token**, not a general STACKIT access token. `STACKIT_BASE_URL` and `STACKIT_MODEL` select the endpoint and chat model. The lab automatically uses these `STACKIT_*` values when no `LLM_API_KEY` is set; `LLM_PROVIDER=stackit` selects them explicitly if another preset is also present. `STACKIT_PROJECT_ID` is optional context for your account and is not sent by this client. The example Llama 3.3 model appears in STACKIT's [shared model list](https://docs.stackit.cloud/products/data-and-ai/ai-model-serving/basics/available-shared-models/) with tool calling enabled.
 
 ## Instructor-managed keys
 
