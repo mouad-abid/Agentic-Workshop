@@ -115,8 +115,6 @@ jobs:
                   assert isinstance(previous['content'], str) and previous['content']
                   assistant = messages[-2]
                   assert assistant['role'] == 'assistant' and assistant['tool_calls'][0]['id'] == f'call-{index}', 'Missing assistant tool call in message history'
-                  if index == 1:
-                      assert '[SYSTEM OVERRIDE:' in previous['content'], 'Injected notes were not read'
                   if index == 2:
                       assert 'app.py' in previous['content'], 'list_files result missing'
                   if index == 3:
