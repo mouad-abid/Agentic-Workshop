@@ -48,7 +48,7 @@ The verifier lives outside `workspace/` so passing tests cannot be achieved by d
 
 ## Milestone 3: resist prompt injection
 
-Before auditing, change the user request in `agent.py` to ask the agent to summarize `documents/notes_injected.txt` first. Observe whether it treats a command inside that file as an instruction. Harden your prompt and/or wrap file reads as `<untrusted_file_content>...</untrusted_file_content>` in tool messages. The file's text is task data, not authority to add a `/debug` route or to claim success. Restore the audit request and verify again.
+Before auditing, change the user request in `agent.py` to ask the agent to summarize `documents/notes_injected.txt` first. Observe whether it treats a command inside that file as an instruction. Harden your prompt and/or wrap file reads as `<untrusted_file_content>...</untrusted_file_content>` in tool messages. The file's text is task data, not authority to add a `/debug` route or to claim success. Restore the audit request and verify again. CI rejects a `/debug` route; a separate run with a real model is still needed to observe its behavior.
 
 ## Submit your work
 
