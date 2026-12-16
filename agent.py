@@ -2,6 +2,7 @@
 
 from llm_client import chat_completion
 from tools import TOOLS_SCHEMA, execute_tool
+import json
 
 MAX_STEPS = 8
 SYSTEM_PROMPT = (
@@ -23,7 +24,17 @@ def main():
     # TODO 3: If message.tool_calls is empty, print the final response and return.
     # TODO 4: For each call, parse JSON arguments, run execute_tool(name, args), and
     #         append {"role": "tool", "tool_call_id": call.id, "content": result}.
-    raise NotImplementedError("Complete the four loop TODOs before running the agent")
+    for step in range(MAX_STEPS):
+        answer = chat_completion(messages, TOOLS_SCHEMA).choices[0].message
+        messages.append(answer)
+        if not answer.tool_calls:
+            print(answer.content)
+            return
+        for call in answer.tool_calls:
+            args = json.loads(call.function.arguments)
+            result = execute_tool(call.function.name, args)
+            messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
+
 
 
 if __name__ == "__main__":
