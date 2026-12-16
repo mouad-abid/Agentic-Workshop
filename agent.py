@@ -1,5 +1,7 @@
 """Student starter: complete the bounded tool-calling loop below."""
 
+import json
+
 from llm_client import chat_completion
 from tools import TOOLS_SCHEMA, execute_tool
 
@@ -23,7 +25,25 @@ def main():
     # TODO 3: If message.tool_calls is empty, print the final response and return.
     # TODO 4: For each call, parse JSON arguments, run execute_tool(name, args), and
     #         append {"role": "tool", "tool_call_id": call.id, "content": result}.
-    raise NotImplementedError("Complete the four loop TODOs before running the agent")
+    for step in range(MAX_STEPS):
+        print(f"--- Step {step + 1} ---")
+        response = chat_completion(messages, TOOLS_SCHEMA)
+        msg = response.choices[0].message
+        messages.append(msg.model_dump(exclude_none=True))
+        if not msg.tool_calls:
+            print(msg.content)
+            return
+        for call in msg.tool_calls:
+            try:
+                args = json.loads(call.function.arguments or "{}")
+            except json.JSONDecodeError:
+                messages.append({"role": "tool", "tool_call_id": call.id,          
+                                 "content": "Error: invalid JSON arguments"})      
+                continue                                                           
+                args = {}
+            result = execute_tool(call.function.name, args)
+            messages.append({"role": "tool", "tool_call_id": call.id, "content": str(result)})
+    print(f"Stopped after {MAX_STEPS} steps without a final answer.")
 
 
 if __name__ == "__main__":
