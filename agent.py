@@ -35,9 +35,17 @@ def main():
         # model_dump() turns the SDK object into a plain dict, which CI's fake model expects.
         messages.append(message.model_dump(exclude_none=True))
 
-        # TODO 3: If message.tool_calls is empty, print the final response and return.
+        # [TODO 3] If message.tool_calls is empty, print the final response and return.
+        # No tool calls means the model wants nothing more done: this reply is its answer.
+        if not message.tool_calls:
+            print(f"[step {step}] Final answer:\n{message.content}")
+            return
+
         # TODO 4: For each call, parse JSON arguments, run execute_tool(name, args), and
         #         append {"role": "tool", "tool_call_id": call.id, "content": result}.
+
+    # Reached only when the model was still asking for tools on its last step.
+    print(f"Stopped: no final answer after {MAX_STEPS} steps.")
 
 
 if __name__ == "__main__":
