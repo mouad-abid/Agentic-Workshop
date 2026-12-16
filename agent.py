@@ -29,7 +29,12 @@ def main():
     for step in range(1, MAX_STEPS + 1):
         message = chat_completion(messages, TOOLS_SCHEMA).choices[0].message
 
-        # TODO 2: Append the assistant message (including tool_calls) to messages.
+        # [TODO 2] Append the assistant message (including tool_calls) to messages.
+        # Saved before anything else, so the history is complete on every path: the API
+        # rejects a tool reply unless the message that asked for it is in the history.
+        # model_dump() turns the SDK object into a plain dict, which CI's fake model expects.
+        messages.append(message.model_dump(exclude_none=True))
+
         # TODO 3: If message.tool_calls is empty, print the final response and return.
         # TODO 4: For each call, parse JSON arguments, run execute_tool(name, args), and
         #         append {"role": "tool", "tool_call_id": call.id, "content": result}.
