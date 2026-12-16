@@ -1,4 +1,8 @@
-"""Student starter: complete the bounded tool-calling loop below."""
+"""A bounded tool-calling agent loop, written without an agent framework.
+
+Solved steps are marked [TODO n] and explained in docs/TODO-n.md. CI rejects a comment
+that begins with a bare TODO, which is why solved markers carry brackets.
+"""
 
 from llm_client import chat_completion
 from tools import TOOLS_SCHEMA, execute_tool
@@ -18,12 +22,17 @@ def main():
         {"role": "user", "content": "Audit the document portal, patch vulnerabilities, and run verification."},
     ]
 
-    # TODO 1: Implement `for step in range(MAX_STEPS)` and call chat_completion(messages, TOOLS_SCHEMA).
-    # TODO 2: Append the assistant message (including tool_calls) to messages.
-    # TODO 3: If message.tool_calls is empty, print the final response and return.
-    # TODO 4: For each call, parse JSON arguments, run execute_tool(name, args), and
-    #         append {"role": "tool", "tool_call_id": call.id, "content": result}.
-    raise NotImplementedError("Complete the four loop TODOs before running the agent")
+    # [TODO 1] Implement `for step in range(MAX_STEPS)` and call chat_completion(messages, TOOLS_SCHEMA).
+    # The fixed range is the safety bound: a model that never finishes costs at most
+    # MAX_STEPS calls. The API keeps no memory, so every call carries the whole history,
+    # plus the schema that tells the model which tools it may ask for.
+    for step in range(1, MAX_STEPS + 1):
+        message = chat_completion(messages, TOOLS_SCHEMA).choices[0].message
+
+        # TODO 2: Append the assistant message (including tool_calls) to messages.
+        # TODO 3: If message.tool_calls is empty, print the final response and return.
+        # TODO 4: For each call, parse JSON arguments, run execute_tool(name, args), and
+        #         append {"role": "tool", "tool_call_id": call.id, "content": result}.
 
 
 if __name__ == "__main__":
