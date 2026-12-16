@@ -61,8 +61,15 @@ def run_tool_call(name: str, raw_arguments: str) -> str:
     The model writes both values, so either one can be wrong. Always return a
     string, even on failure: the model reads it and can correct itself next step.
     """
-    # TODO 4: (yours, about 5-10 lines) parse the arguments, then use execute_tool.
-    raise NotImplementedError("Write run_tool_call before running the agent")
+    # [TODO 4] parse the arguments, then use execute_tool.
+    try:
+        # Some models send "" for a tool that takes no arguments, so read that as {}.
+        args = json.loads(raw_arguments or "{}")
+    except json.JSONDecodeError as exc:
+        # Answer instead of crashing: the run survives, and the model is told what to fix.
+        return f"Error: arguments for {name} are not valid JSON ({exc}). Send a JSON object."
+    # execute_tool already rejects unknown tools, non-objects and wrong argument names.
+    return execute_tool(name, args)
 
 
 def main():
