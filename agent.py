@@ -31,7 +31,7 @@ def main():
             print(answer.content)
             return
         for call in answer.tool_calls:
-            args = json.loads(call.function.arguments)
+            args = json.loads(call.function.arguments or {})
             result = execute_tool(call.function.name, args)
             messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
 

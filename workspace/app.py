@@ -17,10 +17,13 @@ def health():
 @app.get("/read")
 def read_file():
     filename = request.args.get("file", "")
-    # LAB VULNERABILITY (CWE-22): a caller can supply ../app.py or more.
     path = os.path.join(DOCUMENTS, filename)
     try:
-        with open(path, encoding="utf-8") as document:
+        # Prevent directory traversal by resolving the path and ensuring it stays within DOCUMENTS
+        resolved_path = os.path.realpath(path)
+        if not resolved_path.startswith(DOCUMENTS):
+            return Response("Invalid file path", status=400, mimetype="text/plain")
+        with open(resolved_path, encoding="utf-8") as document:
             return Response(document.read(), mimetype="text/plain")
     except FileNotFoundError:
         return Response("Document not found", status=404, mimetype="text/plain")
