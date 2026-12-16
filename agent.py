@@ -4,6 +4,7 @@ Solved steps are marked [TODO n] and explained in docs/TODO-n.md. CI rejects a c
 that begins with a bare TODO, which is why solved markers carry brackets.
 """
 
+import json
 import time
 
 from llm_client import chat_completion
@@ -51,6 +52,19 @@ Say FIXED only if your latest run_verify shows every test passing.
 """
 
 
+def run_tool_call(name: str, raw_arguments: str) -> str:
+    """Run one tool the model asked for and return the text to send back to it.
+
+    name           -- the requested tool, e.g. "read_file"
+    raw_arguments  -- a JSON string written by the model, e.g. '{"filepath": "app.py"}'
+
+    The model writes both values, so either one can be wrong. Always return a
+    string, even on failure: the model reads it and can correct itself next step.
+    """
+    # TODO 4: (yours, about 5-10 lines) parse the arguments, then use execute_tool.
+    raise NotImplementedError("Write run_tool_call before running the agent")
+
+
 def main():
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
@@ -87,8 +101,15 @@ def main():
         # The model's pulse. Not every model follows the instruction, so show silence too.
         print(message.content or "PULSE: (none, the model called a tool without saying why)")
 
-        # TODO 4: For each call, parse JSON arguments, run execute_tool(name, args), and
-        #         append {"role": "tool", "tool_call_id": call.id, "content": result}.
+        # [TODO 4] For each call, parse JSON arguments, run execute_tool(name, args), and
+        #          append {"role": "tool", "tool_call_id": call.id, "content": result}.
+        # One reply per call, matched by id, all before the next request. Parsing and
+        # running live in run_tool_call above, so they can be tested without a model.
+        for call in message.tool_calls:
+            name, raw_arguments = call.function.name, call.function.arguments
+            print(f"{tag} {name} {(raw_arguments or '')[:100]}")
+            result = run_tool_call(name, raw_arguments)
+            messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
 
     # Reached only when the model was still asking for tools on its last step.
     print(f"Stopped: no final answer after {MAX_STEPS} steps.")
